@@ -1,0 +1,25 @@
+# Variables
+@baseUrl = http://localhost:3333
+
+# Health check
+# @name healthCheck
+GET {{baseUrl}}/health
+
+###
+
+# Get content
+# @name getContent
+GET {{baseUrl}}/content?filter='erro NFe'
+
+###
+
+# Create content
+# @name createContent
+POST {{baseUrl}}/content
+Content-Type: application/json
+
+{
+  "content": "Sample"
+}
+
+###
