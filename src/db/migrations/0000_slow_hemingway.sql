@@ -4,3 +4,5 @@ CREATE TABLE "knowledge_base" (
 	"embeddings" vector(384) NOT NULL,
 	"created_at" timestamp DEFAULT now() NOT NULL
 );
+--> statement-breakpoint
+CREATE INDEX "embeddingIndex" ON "knowledge_base" USING hnsw ("embeddings" vector_cosine_ops);

@@ -1,4 +1,4 @@
-import { and, sql } from 'drizzle-orm';
+import { cosineDistance, desc, gt, sql } from 'drizzle-orm';
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod';
 import { z } from 'zod/v4';
 import { db } from '../../db/connection.ts';
@@ -14,23 +14,19 @@ export const getContentWithFilter: FastifyPluginCallbackZod = (app) => {
 
       const embeddings = await generateEmbeddings(filter);
 
-      const embeddingsAsString = `[${embeddings.join(',')}]`;
+      // const embeddingsAsString = `[${embeddings.join(',')}]`;
+
+      const similarity = sql<number>`1 - (${cosineDistance(schema.knowledgeBase.embeddings, embeddings)})`;
 
       const result = await db
         .select({
           id: schema.knowledgeBase.id,
           content: schema.knowledgeBase.content,
-          similarity: sql`${schema.knowledgeBase.embeddings} <=> ${embeddingsAsString}::vector`,
+          similarity,
         })
         .from(schema.knowledgeBase)
-        .where(
-          and(
-            sql`${schema.knowledgeBase.embeddings} <=> ${embeddingsAsString}::vector < 0.7`
-          )
-        )
-        .orderBy(
-          sql`${schema.knowledgeBase.embeddings} <=> ${embeddingsAsString}::vector`
-        )
+        .where(gt(similarity, 0.5))
+        .orderBy((t) => desc(t.similarity))
         .limit(10);
 
       return result;
